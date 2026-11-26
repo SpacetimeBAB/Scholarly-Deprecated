@@ -7,8 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  const OPENALEX_SEARCH_URL = 'https://api.openalex.org/works';
-  const OPENALEX_API_KEY = 'vM2YhO48RAxHeUxTw3AJru';
+  const OPENALEX_SAMPLE_URL = 'https://api.openalex.org/works?search=dark+energy&per-page=5&page=1&api_key=hHKu32JS7PeN9IiQPEo3OA&mailto=jerespacetime%40gmail.com';
+  const SAMPLE_DATA_LABEL = '<p class="sample-data-label">Sample data - results always use the fixed OpenAlex demo query.</p>';
   const DEBOUNCE_DELAY = 400;
   let debounceTimer = null;
   let activeFetchController = null;
@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const renderEmptyState = (message = 'No results found.') => {
     const resultsContainer = document.querySelector('.search_results');
     if (!resultsContainer) return;
-    resultsContainer.innerHTML = `<p class="muted">${message}</p>`;
+    resultsContainer.innerHTML = `${SAMPLE_DATA_LABEL}<p class="muted">${message}</p>`;
   };
 
   const updateSavedPapersList = () => {
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    resultsContainer.innerHTML = items.map((item) => {
+    resultsContainer.innerHTML = SAMPLE_DATA_LABEL + items.map((item) => {
       const title = item.display_name || 'Untitled paper';
       const authors = item.authorships
         ?.slice(0, 3)
@@ -136,11 +136,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
-  let currentPage = 1;
-  const fetchOpenAlexResults = async (query) => {
+  const fetchOpenAlexResults = async () => {
     const resultsContainer = document.querySelector('.search_results');
     if (!resultsContainer) return;
-    const page = currentPage;
 
     if (activeFetchController) {
       activeFetchController.abort();
@@ -148,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     activeFetchController = new AbortController();
 
-    resultsContainer.innerHTML = `
+    resultsContainer.innerHTML = `${SAMPLE_DATA_LABEL}
       <div class="search-loading">
         <span class="loading-spinner"></span>
         <span>Searching OpenAlex...</span>
@@ -156,14 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
 
     try {
-      const url = new URL(OPENALEX_SEARCH_URL);
-      url.searchParams.set('search', query);
-      url.searchParams.set('per-page', '5');
-      url.searchParams.set('page', String(page));
-      url.searchParams.set('api_key', OPENALEX_API_KEY);
-      url.searchParams.set('mailto', 'jerespacetime@gmail.com');
-
-      const response = await fetch(url.toString(), { signal: activeFetchController.signal });
+      const response = await fetch(OPENALEX_SAMPLE_URL, { signal: activeFetchController.signal });
       if (!response.ok) {
         throw new Error(`OpenAlex request failed with status ${response.status}`);
       }
@@ -174,7 +165,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (error.name === 'AbortError') return;
       renderEmptyState('Unable to load results right now.');
     }
-    currentPage = page;
   };
 
   const newSearch = document.querySelector('.search-btn');
@@ -216,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       debounceTimer = setTimeout(() => {
-        fetchOpenAlexResults(query);
+        fetchOpenAlexResults();
       }, DEBOUNCE_DELAY);
     });
   }

@@ -284,6 +284,13 @@ body{
     padding-right:6px;
 }
 
+.sample-data-label{
+    margin:0;
+    color:var(--accent);
+    font-size:12px;
+    font-weight:600;
+}
+
 .saved-papers{
     margin-top:16px;
 }
